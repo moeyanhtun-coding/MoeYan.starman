@@ -21,6 +21,8 @@ class CfdReportView extends StatefulWidget {
 class _CfdReportViewState extends State<CfdReportView> {
   int? _reamaingDay;
   LastSubscriptionModel? _lastSubscriptionModel;
+  String _selectedWarehouse = 'A'; // Default warehouse selection
+  String _selectedDateFilter = 'Today'; // Default date filter selection
 
   @override
   void initState() {
@@ -54,7 +56,7 @@ class _CfdReportViewState extends State<CfdReportView> {
               ),
         appBar: AppBar(
           title: Text(
-            'ငွေအဝင်အထွက်အစီရင်ခံစာ',
+            'အရှုံအမြတ်အစီရင်ခံစာ',
             style: TextStyle(fontSize: size(0.045)),
           ),
           actions: [
@@ -76,14 +78,16 @@ class _CfdReportViewState extends State<CfdReportView> {
         body: _starGroupModel == null
             ? const Center(
                 child: CircularProgressIndicator(),
-              ) // Show a loading indicator
+              )
             : Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 15,
-                  vertical: 10,
                 ),
                 child: ListView(
                   children: [
+                    _buildWarehouseDropdown(),
+                    SizedBox(height: 0.1),
+                    _buildDateFilterDropdown(),
                     _totalCashInOut(89400, 0),
                     SizedBox(
                       height: MediaQuery.sizeOf(context).width * 0.02,
@@ -127,6 +131,81 @@ class _CfdReportViewState extends State<CfdReportView> {
                 ),
               ),
       ),
+    );
+  }
+
+  Widget _buildWarehouseDropdown() {
+    return Row(
+      children: [
+        DropdownButton<String>(
+          value: _selectedWarehouse,
+          onChanged: (String? newValue) {
+            setState(() {
+              _selectedWarehouse = newValue!;
+            });
+          },
+          items: <String>['Warehouse', 'A', 'B', 'C', 'D', 'E', 'F']
+              .map<DropdownMenuItem<String>>((String value) {
+            return DropdownMenuItem<String>(
+              value: value == 'Warehouse' ? null : value,
+              enabled: value != 'Warehouse',
+              child: Text(
+                value,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: value == 'Warehouse'
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                  color: value == 'Warehouse' ? Colors.grey : Colors.black,
+                ),
+              ),
+            );
+          }).toList(),
+          underline: SizedBox(), // Removes underline from DropdownButton
+          style: const TextStyle(color: Colors.black, fontSize: 13),
+        ),
+        Spacer(),
+        Text(
+          DateFormat('dd/MM/yyyy hh:mm a').format(DateTime.now()),
+          style: TextStyle(
+            fontSize: 13,
+            color: Colors.black,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDateFilterDropdown() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        DropdownButton<String>(
+          value: _selectedDateFilter,
+          onChanged: (String? newValue) {
+            setState(() {
+              _selectedDateFilter = newValue!;
+            });
+          },
+          items: <String>['Today', 'Yesterday', 'This Month', 'Last Month']
+              .map<DropdownMenuItem<String>>((String value) {
+            return DropdownMenuItem<String>(
+              value: value,
+              child: Text(
+                value,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: Colors.black,
+                ),
+              ),
+            );
+          }).toList(),
+          underline: SizedBox(), // Removes underline from DropdownButton
+          style: const TextStyle(color: Colors.black, fontSize: 13),
+          dropdownColor: Colors.white,
+        ),
+      ],
     );
   }
 
